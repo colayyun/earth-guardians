@@ -1,0 +1,35 @@
+==== 規則 A：只在匯入題庫時暫時使用 ====
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
+
+==== 規則 B：正式使用 ====
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /questions/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /globalStats/{id} {
+      allow read: if true;
+      allow create, delete: if false;
+      allow update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['w','r','e'])
+        && (request.resource.data.w - resource.data.w) in [0,1]
+        && (request.resource.data.r - resource.data.r) in [0,1]
+        && (request.resource.data.e - resource.data.e) in [0,1];
+    }
+    match /missionRecords/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid;
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}

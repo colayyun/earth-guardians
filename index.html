@@ -112,7 +112,7 @@ function start(){const n=$('#nm').value.trim();if(!n){toast('請先輸入暱稱'
 
 /* ---- 首頁 ---- */
 function home(){
- const tot=R.reduce((n,r)=>n+(BASE[r.id]),0)+Object.values(S.act).reduce((a,b)=>a+b,0);
+ const tot=R.reduce((n,r)=>n+gv(r.id),0);
  const pt=planetTotal();
  const nxt=R.find(r=>!S.quiz[r.id]||!S.scan[r.id]||cnt(r.id)<5)||R[0];
  return `<h2>嗨，${esc(S.name)} 👋</h2>
@@ -135,17 +135,17 @@ function realm(r){
  return `<button class="back" onclick="go('map')">← 返回</button><h2>${r.name}</h2><span class="tag">${r.sdg}</span>
  <div class="card"><div class="row"><div class="big">${sprite(r)}</div><p class="grow">${r.story}</p></div></div>
  <div class="card"><h3>章節進度</h3>${st.map((s,i)=>`<div class="step"><div class="dot ${s[1]?'done':''}">${s[1]?'✓':i+1}</div>${s[0]}</div>`).join('')}</div>
- <button class="btn" onclick="ui.qz=1;ui.qi=0;ui.pick=null;render()">${S.quiz[r.id]?'🔁 再玩一次知識關卡':'🧠 開始知識關卡'}</button>
+ <button class="btn" onclick="startQuiz('${r.id}')">${S.quiz[r.id]?'🔁 再玩一次知識關卡':'🧠 開始知識關卡'}</button>
  <button class="btn alt" onclick="go('ar')">📷 去 AR 喚醒精靈</button>
  <button class="btn alt" onclick="go('task','${r.id}')">✅ 前往真實任務</button>
  <div class="card" style="margin-top:12px"><h3>我的${r.name}</h3><div class="scene">${r.sc[lvl(r)]}</div></div>`}
 function quiz(r){
- const q=r.q[ui.qi],p=ui.pick;
- return `<button class="back" onclick="ui.qz=0;render()">← 離開關卡</button><h2>${r.name}・知識關卡</h2><p class="sub">第 ${ui.qi+1}/${r.q.length} 題（不限時，答錯也沒關係）</p>
+ const qs=ui.qs||r.q,q=qs[ui.qi],p=ui.pick;
+ return `<button class="back" onclick="ui.qz=0;render()">← 離開關卡</button><h2>${r.name}・知識關卡</h2><p class="sub">第 ${ui.qi+1}/${qs.length} 題（不限時，答錯也沒關係）</p>
  <div class="card"><h3>${q.q}</h3>${q.o.map((o,i)=>`<button class="opt ${p==null?'':i==q.a?'ok':i==p?'no':''}" ${p!=null?'disabled':''} onclick="ui.pick=${i};render()">${o}</button>`).join('')}
- ${p!=null?`<p>${p==q.a?'✅ 答對了！':'💡 再想想～'} ${q.e}</p><button class="btn" onclick="nextQ('${r.id}')">${ui.qi<r.q.length-1?'下一題':'完成關卡'}</button>`:''}</div>`}
+ ${p!=null?`<p>${p==q.a?'✅ 答對了！':'💡 再想想～'} ${q.e}</p><button class="btn" onclick="nextQ('${r.id}')">${ui.qi<qs.length-1?'下一題':'完成關卡'}</button>`:''}</div>`}
 function nextQ(id){const r=R.find(x=>x.id==id);ui.pick=null;
- if(ui.qi<r.q.length-1){ui.qi++;render();return}
+ if(ui.qi<(ui.qs||r.q).length-1){ui.qi++;render();return}
  const first=!S.quiz[id];S.quiz[id]=true;save();ui.qz=0;if(first)toast('🎉 知識關卡完成！地球修復 +1');render()}
 
 /* ---- AR ---- */
@@ -197,7 +197,7 @@ function submitR(){const [r,t]=findT(ui.rep);const did=document.querySelector('i
  if(did){const o=stage(r);S.act[r.id]=cnt(r.id)+1;const n=stage(r);
   toast(n>o&&o>=0&&S.scan[r.id]?'🌟 '+r.sp.n+' 進化成「'+SN[n]+'」！':'🌱 行動完成！精靈成長 +1')}
  else toast('沒關係，持續進步最重要！');
- save();ui.rep=null;render()}
+ save();syncMission(r,t,did,a,b);ui.rep=null;render()}
 
 /* ---- 我的 ---- */
 function me(){
@@ -209,20 +209,56 @@ function me(){
  <h3>成就</h3>${ach.map(a=>`<span class="tag" style="opacity:${a[1]?1:.4}">${a[0]}</span>`).join('')}</div>
  <div class="card"><h3>🌐 共同地球</h3><button class="btn alt" onclick="go('me','shared')">查看全體玩家成果</button></div>
  <div class="card"><h3>最近反思</h3>${S.log.slice(-3).reverse().map(l=>`<p class="sub">${l.d}・${l.did?'✅':'🔸'} ${esc(l.r1||l.r2||'')}</p>`).join('')||'<p class="sub">尚無紀錄</p>'}</div>
- <div class="card"><h3>設定</h3><div class="row"><button class="btn alt sm" onclick="S.fs=Math.max(14,S.fs-2);save();render()">A−</button><button class="btn alt sm" onclick="S.fs=Math.min(26,S.fs+2);save();render()">A＋</button><span class="sub">字體大小</span></div>
+ <div class="card"><h3>設定</h3><p class="sub">${G.live?'☁️ 已連線雲端資料庫':'📴 離線模式（資料只存在這支手機）'}</p><div class="row"><button class="btn alt sm" onclick="S.fs=Math.max(14,S.fs-2);save();render()">A−</button><button class="btn alt sm" onclick="S.fs=Math.min(26,S.fs+2);save();render()">A＋</button><span class="sub">字體大小</span></div>
  <button class="btn alt" onclick="exp()">📤 複製我的紀錄（研究用）</button>
  <button class="btn alt" onclick="if(confirm('確定要重新開始？所有進度會清除'))reset()">重新開始</button></div>`}
-function exp(){const t=JSON.stringify({name:S.name,age:AGES[S.age],quiz:S.quiz,scan:S.scan,actions:S.act,log:S.log},null,1);
+function exp(){const t=JSON.stringify({uid:window.DB&&DB.uid||null,name:S.name,age:AGES[S.age],quiz:S.quiz,scan:S.scan,actions:S.act,log:S.log},null,1);
  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('已複製紀錄'),()=>{prompt('請複製紀錄',t)})}
 function reset(){try{localStorage.removeItem('eg1')}catch(e){}ip=0;load();ui={tab:'home'};render()}
 function shared(){
  const mine=id=>cnt(id);
  return `<button class="back" onclick="go('me')">← 返回</button><h2>🌐 共同地球</h2>
- <p class="sub">全體守護者一起完成的行動，不排名次，只看共同成果。<br>※ 目前其他玩家數量為示範資料，正式版會連到資料庫。</p>
- ${R.map(r=>{const v=BASE[r.id]+mine(r.id),g=GOAL[r.id],p=v/g*100;
+ <p class="sub">全體守護者一起完成的行動，不排名次，只看共同成果。<br>${G.live?'☁️ 即時資料：來自所有守護者的回報（自我回報次數）。':'📴 離線模式：其他玩家數量為示範資料。'}</p>
+ ${R.map(r=>{const v=gv(r.id),g=GOAL[r.id],p=v/g*100;
  return `<div class="card"><h3>${r.sp.e[0]} ${r.name}</h3>${bar(p)}<p>${v} / ${g} 次行動（我貢獻 ${mine(r.id)}）</p><div class="scene">${p>=100?r.sc[4]:p>=60?r.sc[2]:r.sc[1]}</div>${p>=100?'<p>🎉 共同目標達成！</p>':''}</div>`}).join('')}`}
 
+
+/* ---- 雲端資料庫 ---- */
+let G={w:BASE.w,r:BASE.r,e:BASE.e,live:false},BANK={};
+const gv=id=>G.live?(G[id]||0):BASE[id]+cnt(id);
+async function refreshG(){const g=await DB.global();if(g)G={w:g.w||0,r:g.r||0,e:g.e||0,live:true}}
+async function loadBank(){BANK=await DB.questions()}
+function startQuiz(id){const r=R.find(x=>x.id==id);
+ const pool=(BANK[id]&&BANK[id].length>=3)?BANK[id].slice():r.q.slice();
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ ui.qs=pool.slice(0,3);ui.qz=1;ui.qi=0;ui.pick=null;render()}
+async function syncMission(r,t,did,a,b){
+ if(!window.DB||!DB.ok)return;
+ try{await DB.record({realm:r.id,taskId:t.id,did:did,r1:a,r2:b,date:today(),age:AGES[S.age]});
+  if(did){await DB.inc(r.id);if(G.live)G[r.id]=(G[r.id]||0)+1;if(ui.tab=='home'||ui.sub=='shared')render()}}
+ catch(e){console.warn(e);toast('雲端同步失敗，紀錄已存在手機')}}
+window.onDbReady=async()=>{if(window.DB&&DB.ok){try{await Promise.all([refreshG(),loadBank()])}catch(e){console.warn(e)}}render()};
 load();if(location.hash=='#ar')ui.tab='ar';render();
+</script>
+<script type="module">
+import {firebaseConfig} from './firebase-config.js';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,collection,getDocs,addDoc,doc,getDoc,updateDoc,increment,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+window.DB={ok:false};
+try{
+ if(!firebaseConfig.apiKey||firebaseConfig.apiKey.indexOf('貼上')===0)throw new Error('尚未設定 firebase-config.js');
+ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+ const uid=(await signInAnonymously(auth)).user.uid;
+ window.DB={ok:true,uid,
+  async questions(){const o={w:[],r:[],e:[]};const s=await getDocs(collection(db,'questions'));
+   s.forEach(d=>{const x=d.data();if(o[x.realm])o[x.realm].push({q:x.q,o:x.o,a:x.a,e:x.e})});return o},
+  async global(){const s=await getDoc(doc(db,'globalStats','planet'));return s.exists()?s.data():null},
+  async inc(r){await updateDoc(doc(db,'globalStats','planet'),{[r]:increment(1)})},
+  async record(x){await addDoc(collection(db,'missionRecords'),Object.assign({},x,{uid:uid,ts:serverTimestamp()}))}
+ };
+}catch(e){console.warn('離線模式：',e.message||e)}
+if(window.onDbReady)window.onDbReady();
 </script>
 </body>
 </html>
