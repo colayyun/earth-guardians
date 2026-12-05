@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EARTH GUARDIANS 地球守護者</title>
+<style>
+:root{--bg:#eef7f1;--card:#fff;--tx:#17332a;--sub:#5a7468;--pri:#2a9d6f;--pri2:#d8f0e4;--line:#d5e4db;--warn:#f4a73b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101c17;--card:#18291f;--tx:#e6f3ec;--sub:#9ab8aa;--pri:#3fc08a;--pri2:#1f3a2e;--line:#2a4538}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;font-size:var(--fs,16px);max-width:520px;margin:0 auto;position:relative}
+#app{padding:14px 14px 90px;min-height:100%}
+h2{margin:6px 0 10px;font-size:1.25em}h3{margin:0 0 6px;font-size:1.05em}p{line-height:1.6;margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.sub{color:var(--sub);font-size:.88em}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:1em;font-weight:700;background:var(--pri);color:#fff;margin-top:8px;cursor:pointer}
+.btn.alt{background:var(--pri2);color:var(--tx)}.btn:disabled{opacity:.45}
+.btn.sm{display:inline-block;width:auto;padding:8px 14px;font-size:.9em}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--sub);padding:9px 0 8px;font-size:.78em;cursor:pointer}
+nav button b{display:block;font-size:1.5em;font-weight:400}nav button.on{color:var(--pri);font-weight:700}
+.bar{height:12px;border-radius:8px;background:var(--pri2);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pri);border-radius:8px;transition:width .6s}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1}
+.big{font-size:3.4em;line-height:1}.tag{display:inline-block;background:var(--pri2);border-radius:20px;padding:2px 10px;font-size:.8em;margin:2px 4px 2px 0}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--tx);border-radius:14px;padding:13px;margin-top:8px;font-size:1em;cursor:pointer}
+.opt.ok{border-color:var(--pri);background:var(--pri2)}.opt.no{border-color:var(--warn)}
+.step{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.step:last-child{border:0}
+.dot{width:28px;height:28px;border-radius:50%;background:var(--pri2);display:grid;place-items:center;font-weight:700;flex:none}.dot.done{background:var(--pri);color:#fff}
+.scene{font-size:1.9em;text-align:center;letter-spacing:4px;padding:10px;border-radius:14px;background:linear-gradient(var(--pri2),var(--card))}
+textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:12px;padding:11px;font-size:1em;background:var(--card);color:var(--tx);font-family:inherit}
+.back{border:0;background:none;color:var(--pri);font-size:1em;font-weight:700;padding:4px 0;cursor:pointer}
+#cam{position:relative;border-radius:18px;overflow:hidden;background:#0d1a14;aspect-ratio:3/4;display:grid;place-items:center;color:#cfe}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#sp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;animation:fl 2.4s ease-in-out infinite;cursor:pointer;z-index:2}
+#sp .big{font-size:6em;filter:drop-shadow(0 6px 10px #0006)}
+.bub{background:#fff;color:#17332a;border-radius:14px;padding:8px 12px;font-size:.85em;max-width:230px;margin:6px auto 0}
+@keyframes fl{50%{transform:translate(-50%,-58%)}}
+.frame{position:absolute;inset:18% 14%;border:3px dashed #fff8;border-radius:14px}
+.toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--pri);color:#fff;padding:10px 18px;border-radius:20px;z-index:9;font-weight:700;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav"></nav>
+<script>
+const R=[
+{id:'w',name:'水之國度',sdg:'SDG 6 淨水及衛生',sp:{n:'小滴',e:['💧','🌊','🐳'],hi:'我是小滴！河流乾了，我好渴⋯⋯'},
+ story:'水之國度的河流漸漸乾涸。小滴發現，人類用水時常常不自覺地浪費。只要你在生活中少浪費一滴水，河水就會多流回一點。',
+ q:[{q:'刷牙時，哪個做法最節水？',o:['全程開著水龍頭','用杯子裝水，需要時才開水','先開水再去拿牙刷'],a:1,e:'用杯子裝水，可以省下大量白白流走的水。'},
+    {q:'地球上人類容易取得的淡水有多少？',o:['非常少（不到1%）','大約一半','幾乎用不完'],a:0,e:'淡水很珍貴，所以每一滴都值得珍惜。'}],
+ t:[{id:'w1',k:'刷牙、洗手搓肥皂時，記得關上水龍頭。',a:'洗澡或洗碗時縮短開水時間，並記錄節水做法。'},
+    {id:'w2',k:'喝水吃飯後，把杯子裡剩下的水拿去澆花或沖廁所。',a:'把洗菜水或冷水收集起來再利用。'},
+    {id:'w3',k:'找一找家裡有沒有滴水的水龍頭，告訴大人。',a:'檢查家中水龍頭、馬桶是否漏水。'}],
+ sc:['🏜️ 乾裂的土地','🌱 小溪出現','🏞️ 河流流動','🦆 水鳥回來了','🌈 水之國度復活']},
+{id:'r',name:'循環國度',sdg:'SDG 12 責任消費與生產',sp:{n:'循環',e:['♻️','🔄','🌍'],hi:'嗨！東西不是垃圾，是還能再用的寶物！'},
+ story:'循環國度堆滿了被丟掉的東西。循環精靈說，只要「少買、重複用、好好分類」，垃圾山就會變成綠色花園。',
+ q:[{q:'下列哪個做法最先該做？',o:['丟掉再買新的','減少不必要的購買','全部直接丟進垃圾桶'],a:1,e:'減量是最好的辦法：沒有製造，就沒有垃圾。'},
+    {q:'回收寶特瓶前，比較好的做法是？',o:['倒空、簡單沖洗並壓扁','裝滿飲料直接丟','連同食物殘渣一起丟'],a:0,e:'乾淨的回收物才比較容易被再利用。'}],
+ t:[{id:'r1',k:'今天自己帶水壺或餐具，不用一次性的。',a:'外出時自備水壺、購物袋或餐具。'},
+    {id:'r2',k:'把家裡的回收物分類好，放進正確的回收桶。',a:'確實做好垃圾分類，並整理一週回收量。'},
+    {id:'r3',k:'吃飯時吃多少拿多少，不剩飯菜。',a:'規劃今日餐點，減少食物浪費。'}],
+ sc:['🗑️ 垃圾山','🧺 分類站','🌿 綠地長出','🌻 花園盛開','🏡 循環社區']},
+{id:'e',name:'能源國度',sdg:'SDG 7 可負擔的潔淨能源',sp:{n:'小光',e:['💡','⚡','☀️'],hi:'哈囉！我的光快熄滅了，幫我省下電力吧！'},
+ story:'能源國度的城市越來越暗，發電站冒著黑煙。小光說，每次你少用一點電，天空就多一分清澈，太陽與風的能量也有更多空間。',
+ q:[{q:'離開房間時，最好的做法是？',o:['燈和電風扇都開著','隨手關燈、關電器','只關燈不關其他'],a:1,e:'人不在就關掉，是最簡單的省電方法。'},
+    {q:'夏天冷氣設在哪個溫度比較省電？',o:['16°C','26～28°C','越低越涼越好'],a:1,e:'溫度設定適中並搭配電風扇，既舒服又節能。'}],
+ t:[{id:'e1',k:'離開房間時，記得關燈、關風扇。',a:'離開空間隨手關燈，並確認無人使用的電器已關閉。'},
+    {id:'e2',k:'不用的充電器和插頭，請拔下來。',a:'拔掉不使用的插頭，或使用延長線開關。'},
+    {id:'e3',k:'今天多走路或爬樓梯，少搭電梯。',a:'短程改走路或騎車，記錄一天的節能選擇。'}],
+ sc:['🌑 暗淡城市','💡 路燈亮起','🌬️ 風車轉動','☀️ 太陽能板','🌃 潔淨城市']}
+];
+const BASE={w:86,r:412,e:64},GOAL={w:100,r:500,e:100};
+const AGES=['兒童','青少年','成人','樂齡'];
+let S,ui={tab:'home',sub:null,qi:0,cam:null,said:''};
+function load(){try{S=JSON.parse(localStorage.getItem('eg1'))}catch(e){}
+ S=S||{name:'',age:0,fs:16,quiz:{},scan:{},act:{},log:[]}}
+function save(){try{localStorage.setItem('eg1',JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const cnt=id=>S.act[id]||0;
+function stage(r){ // 0 蛋,1 初生,2 成長,3 守護
+ if(!S.scan[r.id])return 0;const a=cnt(r.id);
+ if(a>=5&&S.quiz[r.id])return 3;if(a>=3)return 2;if(a>=1)return 1;return 0}
+const SN=['未覺醒','初生精靈','成長精靈','守護精靈'];
+function sprite(r){const s=stage(r);return s==0?(S.scan[r.id]?'🥚':'❔'):r.sp.e[s-1]}
+function lvl(r){const a=cnt(r.id);return Math.min(4,(S.quiz[r.id]?1:0)+(a>=1)+(a>=3)+(a>=5))}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+function go(t,s){stopCam();ui.tab=t;ui.sub=s||null;ui.qi=0;render();scrollTo(0,0)}
+function nav(){const T=[['home','🏠','首頁'],['map','🧭','探索'],['ar','📷','AR'],['task','✅','任務'],['me','👤','我的']];
+ $('#nav').innerHTML=S.name?T.map(t=>`<button class="${ui.tab==t[0]?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join(''):''}
+function bar(p){return `<div class="bar"><i style="width:${Math.min(100,p)}%"></i></div>`}
+function planetTotal(){return R.reduce((n,r)=>n+lvl(r),0)}
+function render(){document.documentElement.style.setProperty('--fs',S.fs+'px');nav();
+ const a=$('#app');
+ if(!S.name){a.innerHTML=intro();return}
+ a.innerHTML=({home,map,ar,task,me}[ui.tab])();}
+
+/* ---- 開場 ---- */
+let ip=0;
+function intro(){
+ const P=[['🌍','消失的生命之光','很久以前，地球充滿生命：森林有動物，河流清澈，天空湛藍。守護自然的精靈們維持著平衡。'],
+ ['🥀','生命之光熄滅了','浪費資源、污染環境，讓地球的生命之光慢慢消失，許多精靈失去了力量。'],
+ ['📩','一封求救訊息','你收到來自地球的求救！成為「地球守護者」吧——精靈的力量，不是來自玩遊戲的時間，而是來自你在真實生活中做的每一個永續行動。']];
+ if(ip<3){const p=P[ip];return `<div class="card" style="margin-top:40px;text-align:center"><div class="big">${p[0]}</div><h2>${p[1]}</h2><p>${p[2]}</p><button class="btn" onclick="ip++;render()">${ip<2?'繼續':'我願意成為守護者'}</button></div>`}
+ return `<div class="card" style="margin-top:20px"><h2>建立守護者</h2><p class="sub">玩家暱稱</p><input type="text" id="nm" maxlength="12" placeholder="你的名字">
+ <p class="sub">年齡模式（影響任務說明）</p><div>${AGES.map((x,i)=>`<label style="display:block;padding:6px 0"><input type="radio" name="ag" value="${i}" ${i==0?'checked':''}> ${x}</label>`).join('')}</div>
+ <p class="sub">本遊戲為教育研究用，不需要精確生日。兒童請由家長或老師協助。</p>
+ <button class="btn" onclick="start()">出發！</button></div>`}
+function start(){const n=$('#nm').value.trim();if(!n){toast('請先輸入暱稱');return}
+ S.name=n;S.age=+document.querySelector('input[name=ag]:checked').value;save();ui.tab='home';render()}
+
+/* ---- 首頁 ---- */
+function home(){
+ const tot=R.reduce((n,r)=>n+(BASE[r.id]),0)+Object.values(S.act).reduce((a,b)=>a+b,0);
+ const pt=planetTotal();
+ const nxt=R.find(r=>!S.quiz[r.id]||!S.scan[r.id]||cnt(r.id)<5)||R[0];
+ return `<h2>嗨，${esc(S.name)} 👋</h2>
+ <div class="card"><h3>🌍 我的地球 <span class="sub">修復 ${pt}/12</span></h3>${bar(pt/12*100)}
+ <div class="row">${R.map(r=>`<div class="grow scene" style="font-size:1.6em;letter-spacing:0">${r.sc[lvl(r)].split(' ')[0]}</div>`).join('')}</div></div>
+ <div class="card"><h3>✨ 我的精靈</h3><div class="row">${R.map(r=>`<div class="grow" style="text-align:center"><div class="big" style="font-size:2.6em">${sprite(r)}</div><div class="sub">${r.sp.n}<br>${SN[stage(r)]}</div></div>`).join('')}</div></div>
+ <div class="card"><h3>📖 下一站</h3><p>${nxt.name}　<span class="tag">${nxt.sdg}</span></p><button class="btn" onclick="go('map','${nxt.id}')">前往 ${nxt.name}</button></div>
+ <div class="card"><h3>🌐 共同地球</h3><p class="sub">所有守護者一起完成的行動：${tot} 次</p><button class="btn alt" onclick="go('me','shared')">查看共同地球</button></div>`}
+
+/* ---- 探索 ---- */
+function map(){
+ if(ui.sub&&ui.sub!=='quiz')return realm(R.find(r=>r.id==ui.sub));
+ return `<h2>🧭 探索國度</h2><p class="sub">第一版開放三個國度，另外兩個國度即將開放。</p>
+ ${R.map(r=>`<div class="card" onclick="go('map','${r.id}')" style="cursor:pointer"><div class="row"><div class="big" style="font-size:2.8em">${sprite(r)}</div><div class="grow"><h3>${r.name}</h3><span class="tag">${r.sdg}</span>${bar(lvl(r)/4*100)}<div class="sub">修復進度 ${lvl(r)}/4</div></div></div></div>`).join('')}
+ <div class="card" style="opacity:.5">☁️ 森林國度（SDG 15）— 雲霧遮住中</div><div class="card" style="opacity:.5">☁️ 氣候國度（SDG 13）— 雲霧遮住中</div>`}
+function realm(r){
+ if(ui.qz)return quiz(r);
+ const a=cnt(r.id),st=[
+ ['讀故事',true],['知識關卡',!!S.quiz[r.id]],['AR 喚醒精靈',!!S.scan[r.id]],['真實生活任務（已回報 '+a+' 次）',a>=1],['持續實踐 5 次，精靈成為守護精靈',a>=5&&!!S.quiz[r.id]]];
+ return `<button class="back" onclick="go('map')">← 返回</button><h2>${r.name}</h2><span class="tag">${r.sdg}</span>
+ <div class="card"><div class="row"><div class="big">${sprite(r)}</div><p class="grow">${r.story}</p></div></div>
+ <div class="card"><h3>章節進度</h3>${st.map((s,i)=>`<div class="step"><div class="dot ${s[1]?'done':''}">${s[1]?'✓':i+1}</div>${s[0]}</div>`).join('')}</div>
+ <button class="btn" onclick="ui.qz=1;ui.qi=0;ui.pick=null;render()">${S.quiz[r.id]?'🔁 再玩一次知識關卡':'🧠 開始知識關卡'}</button>
+ <button class="btn alt" onclick="go('ar')">📷 去 AR 喚醒精靈</button>
+ <button class="btn alt" onclick="go('task','${r.id}')">✅ 前往真實任務</button>
+ <div class="card" style="margin-top:12px"><h3>我的${r.name}</h3><div class="scene">${r.sc[lvl(r)]}</div></div>`}
+function quiz(r){
+ const q=r.q[ui.qi],p=ui.pick;
+ return `<button class="back" onclick="ui.qz=0;render()">← 離開關卡</button><h2>${r.name}・知識關卡</h2><p class="sub">第 ${ui.qi+1}/${r.q.length} 題（不限時，答錯也沒關係）</p>
+ <div class="card"><h3>${q.q}</h3>${q.o.map((o,i)=>`<button class="opt ${p==null?'':i==q.a?'ok':i==p?'no':''}" ${p!=null?'disabled':''} onclick="ui.pick=${i};render()">${o}</button>`).join('')}
+ ${p!=null?`<p>${p==q.a?'✅ 答對了！':'💡 再想想～'} ${q.e}</p><button class="btn" onclick="nextQ('${r.id}')">${ui.qi<r.q.length-1?'下一題':'完成關卡'}</button>`:''}</div>`}
+function nextQ(id){const r=R.find(x=>x.id==id);ui.pick=null;
+ if(ui.qi<r.q.length-1){ui.qi++;render();return}
+ const first=!S.quiz[id];S.quiz[id]=true;save();ui.qz=0;if(first)toast('🎉 知識關卡完成！地球修復 +1');render()}
+
+/* ---- AR ---- */
+let stream=null;
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}ui.cam=null;ui.show=null}
+function ar(){
+ const sel=ui.show&&R.find(r=>r.id==ui.show);
+ return `<h2>📷 AR 精靈探索</h2>
+ <div id="cam">${ui.cam=='on'?'<video id="vid" autoplay playsinline muted></video><div class="frame"></div>':`<div style="padding:24px;text-align:center">${ui.cam=='no'?'📵 無法開啟鏡頭，改用「非 AR 模式」也能完整遊玩':'將精靈圖卡放進掃描框<br><span class="sub">按下開啟鏡頭，或直接用非 AR 模式</span>'}</div>`}
+ ${sel?`<div id="sp" onclick="talk()"><div class="big">${sprite(sel)}</div><div class="bub">${esc(ui.said||sel.sp.hi)}</div></div>`:''}</div>
+ <button class="btn" onclick="location.href='ar.html'">🎴 掃描實體圖卡（真正 AR）</button>
+ <button class="btn alt" onclick="openCam()">📷 開啟鏡頭（需要 HTTPS 與授權）</button>
+ <div class="card" style="margin-top:12px"><h3>辨識圖卡</h3><p class="sub">沒有實體圖卡時，可用按鈕模擬。有圖卡請按上方「掃描實體圖卡」。</p>
+ <div class="row">${R.map(r=>`<button class="btn alt sm grow" onclick="summon('${r.id}')">${r.sp.e[0]}<br>${r.sp.n}</button>`).join('')}</div></div>`}
+async function openCam(){
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});ui.cam='on';render();$('#vid').srcObject=stream}
+ catch(e){ui.cam='no';render()}}
+function summon(id){const r=R.find(x=>x.id==id);ui.show=id;ui.said='';
+ if(!S.scan[id]){S.scan[id]=true;save();toast('✨ '+r.sp.n+' 被喚醒了！')}
+ const keep=stream;render();if(keep&&$('#vid'))$('#vid').srcObject=keep}
+function talk(){const r=R.find(x=>x.id==ui.show);const s=stage(r);
+ const L=[[r.sp.hi,'完成真實任務，我才會長大喔！'],['我在這裡等你，一起守護'+r.name+'吧！'],['你的行動讓我變強了！我感覺到力量了！'],['成長中！再多做幾次，我就能變成守護精靈！'],['謝謝你，守護者！我們一起讓地球重新發光！']];
+ const arr=L[Math.min(s+1,4)];ui.said=arr[Math.floor(Math.random()*arr.length)]||arr[0];
+ const keep=stream;render();if(keep&&$('#vid'))$('#vid').srcObject=keep}
+
+/* ---- 任務 ---- */
+function task(){
+ const f=ui.sub&&R.find(r=>r.id==ui.sub),rs=f?[f]:R;
+ if(ui.rep)return report();
+ const kid=S.age<2;
+ return `<h2>✅ 真實生活任務</h2><p class="sub">遊戲是起點，實踐才是目的。每個任務每天可回報一次，沒做到也不會被扣分。</p>
+ ${f?`<button class="back" onclick="go('task')">看全部任務</button>`:''}
+ ${rs.map(r=>`<h3 style="margin-top:14px">${r.sp.e[0]} ${r.name}</h3>${r.t.map(t=>{const d=S.log.some(l=>l.id==t.id&&l.d==today()&&l.did);
+ return `<div class="card"><span class="tag">${r.sdg.split(' 淨')[0].split(' 可')[0].split(' 責')[0]}</span><p>${kid?t.k:t.a}</p>
+ <button class="btn ${d?'alt':''} sm" ${d?'disabled':''} onclick="ui.rep='${t.id}';render()">${d?'今天已完成 ✓':'回報與反思'}</button> <span class="sub">累計 ${S.log.filter(l=>l.id==t.id&&l.did).length} 次</span></div>`}).join('')}`).join('')}`}
+function findT(id){for(const r of R)for(const t of r.t)if(t.id==id)return [r,t]}
+function report(){const [r,t]=findT(ui.rep);
+ return `<button class="back" onclick="ui.rep=null;render()">← 返回</button><h2>回報與反思</h2>
+ <div class="card"><p><b>${S.age<2?t.k:t.a}</b></p>
+ <p class="sub">1. 今天有沒有做到？</p><label style="display:block;padding:6px 0"><input type="radio" name="did" value="1" checked> 有做到</label><label style="display:block;padding:6px 0"><input type="radio" name="did" value="0"> 還沒，我再試試</label>
+ <p class="sub">2. 你以前會這樣做嗎？做的時候有什麼感覺？</p><textarea id="r1" rows="2"></textarea>
+ <p class="sub">3. 你覺得以後能持續做到嗎？為什麼？</p><textarea id="r2" rows="2"></textarea>
+ <p class="sub">此為自我回報，不代表系統已確認實際行為；重要研究任務可由老師或家長抽樣確認。</p>
+ <button class="btn" onclick="submitR()">送出</button></div>`}
+function submitR(){const [r,t]=findT(ui.rep);const did=document.querySelector('input[name=did]:checked').value=='1';
+ const a=$('#r1').value.trim(),b=$('#r2').value.trim();
+ if(did&&(a.length+b.length)<2){toast('寫一點點想法吧～');return}
+ S.log.push({id:t.id,realm:r.id,d:today(),ts:Date.now(),did,r1:a,r2:b});
+ if(did){const o=stage(r);S.act[r.id]=cnt(r.id)+1;const n=stage(r);
+  toast(n>o&&o>=0&&S.scan[r.id]?'🌟 '+r.sp.n+' 進化成「'+SN[n]+'」！':'🌱 行動完成！精靈成長 +1')}
+ else toast('沒關係，持續進步最重要！');
+ save();ui.rep=null;render()}
+
+/* ---- 我的 ---- */
+function me(){
+ if(ui.sub=='shared')return shared();
+ const done=S.log.filter(l=>l.did).length,days=new Set(S.log.filter(l=>l.did).map(l=>l.d)).size;
+ const ach=[['🌱 開始實踐',done>=1],['📘 知識小達人',Object.keys(S.quiz).length>=3],['🌿 持續守護（累計7次）',done>=7],['📅 實踐3天',days>=3],['🏆 三國度都有守護精靈',R.every(r=>stage(r)==3)]];
+ return `<h2>👤 ${esc(S.name)}（${AGES[S.age]}）</h2>
+ <div class="card"><h3>學習與實踐紀錄</h3><p>真實行動 ${done} 次・實踐 ${days} 天・知識關卡 ${Object.keys(S.quiz).length}/3</p>
+ <h3>成就</h3>${ach.map(a=>`<span class="tag" style="opacity:${a[1]?1:.4}">${a[0]}</span>`).join('')}</div>
+ <div class="card"><h3>🌐 共同地球</h3><button class="btn alt" onclick="go('me','shared')">查看全體玩家成果</button></div>
+ <div class="card"><h3>最近反思</h3>${S.log.slice(-3).reverse().map(l=>`<p class="sub">${l.d}・${l.did?'✅':'🔸'} ${esc(l.r1||l.r2||'')}</p>`).join('')||'<p class="sub">尚無紀錄</p>'}</div>
+ <div class="card"><h3>設定</h3><div class="row"><button class="btn alt sm" onclick="S.fs=Math.max(14,S.fs-2);save();render()">A−</button><button class="btn alt sm" onclick="S.fs=Math.min(26,S.fs+2);save();render()">A＋</button><span class="sub">字體大小</span></div>
+ <button class="btn alt" onclick="exp()">📤 複製我的紀錄（研究用）</button>
+ <button class="btn alt" onclick="if(confirm('確定要重新開始？所有進度會清除'))reset()">重新開始</button></div>`}
+function exp(){const t=JSON.stringify({name:S.name,age:AGES[S.age],quiz:S.quiz,scan:S.scan,actions:S.act,log:S.log},null,1);
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('已複製紀錄'),()=>{prompt('請複製紀錄',t)})}
+function reset(){try{localStorage.removeItem('eg1')}catch(e){}ip=0;load();ui={tab:'home'};render()}
+function shared(){
+ const mine=id=>cnt(id);
+ return `<button class="back" onclick="go('me')">← 返回</button><h2>🌐 共同地球</h2>
+ <p class="sub">全體守護者一起完成的行動，不排名次，只看共同成果。<br>※ 目前其他玩家數量為示範資料，正式版會連到資料庫。</p>
+ ${R.map(r=>{const v=BASE[r.id]+mine(r.id),g=GOAL[r.id],p=v/g*100;
+ return `<div class="card"><h3>${r.sp.e[0]} ${r.name}</h3>${bar(p)}<p>${v} / ${g} 次行動（我貢獻 ${mine(r.id)}）</p><div class="scene">${p>=100?r.sc[4]:p>=60?r.sc[2]:r.sc[1]}</div>${p>=100?'<p>🎉 共同目標達成！</p>':''}</div>`}).join('')}`}
+
+load();if(location.hash=='#ar')ui.tab='ar';render();
+</script>
+</body>
+</html>
